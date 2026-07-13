@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Letras ou Números? </title>
+<style>
+  :root{
+    --roxo:#6b4ea6;
+    --roxo-escuro:#4d3679;
+    --amarelo:#f6b93b;
+    --laranja:#f0932b;
+    --verde:#2d9d78;
+    --verde-bg:#e8f8f1;
+    --azul-bg:#eaf2ff;
+    --creme:#fffaf0;
+    --borda:#eee0c8;
+    --texto:#3a2e57;
+    --texto-suave:#7a6f96;
+    --erro:#e8564a;
+    --erro-bg:#fdeceb;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+    background: linear-gradient(180deg,#fef6e4 0%, #eef6ff 100%);
+    color:var(--texto);
+    padding: 22px 14px 0 14px;
+  }
+  .wrap{max-width:920px;margin:0 auto;}
+
+  .topo{
+    text-align:center;margin-bottom:18px;
+  }
+  .topo h1{
+    font-size:16px;margin:0 0 6px 0;color:var(--roxo-escuro);
+  }
+  .topo p{
+    font-size:13px;line-height:1.6;color:var(--texto);max-width:680px;margin:0 auto 6px auto;
+  }
+  .badge-fase{
+    display:inline-block;background:var(--amarelo);color:#5a3a00;font-weight:800;
+    font-size:12px;padding:5px 14px;border-radius:20px;margin-bottom:10px;letter-spacing:.03em;
+  }
+
+  .placar{display:flex;gap:10px;justify-content:center;margin:16px 0;flex-wrap:wrap;}
+  .chip{
+    background:#fff;border:2px solid var(--borda);border-radius:16px;
+    padding:8px 14px;font-size:12px;font-weight:700;color:var(--roxo-escuro);
+  }
+  .chip.erro{color:var(--erro);border-color:#f6cac5;}
+
+  .painel{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;}
+
+  .ficha{
+    background:var(--creme);border:3px dashed var(--laranja);border-radius:18px;
+    padding:22px;flex:1;min-width:290px;
+  }
+  .ficha .rotulo{
+    display:inline-block;background:var(--laranja);color:#fff;font-weight:800;font-size:12px;
+    padding:5px 12px;border-radius:10px;margin-bottom:10px;
+  }
+  .ficha h2{margin:2px 0 2px 0;font-size:16px;}
+  .ficha .sub{color:var(--texto-suave);font-size:12px;margin-bottom:16px;}
+
+  .campo{margin-bottom:14px;padding-bottom:12px;border-bottom:2px dotted var(--borda);}
+  .campo:last-child{border:none;}
+  .campo label{
+    display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;color:var(--texto-suave);
+    text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px;
+  }
+  .campo .tipo-tag{
+    font-size:10px;font-weight:800;padding:2px 8px;border-radius:8px;text-transform:none;letter-spacing:0;
+  }
+  .tipo-letras{background:#e6d9fb;color:var(--roxo);}
+  .tipo-numeros{background:#d7f2e6;color:var(--verde);}
+  .campo .valor{font-size:12px;font-weight:700;color:var(--texto);}
+
+  .sistema{
+    background:#fff;border:3px solid #d8cff0;border-radius:18px;flex:1;min-width:290px;overflow:hidden;
+  }
+  .sistema-topo{
+    background:var(--roxo);color:#fff;font-size:13px;font-weight:800;padding:14px 18px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .sistema-corpo{padding:20px;}
+  .campo-form{margin-bottom:16px;}
+  .campo-form label{
+    display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--texto-suave);
+    text-transform:uppercase;letter-spacing:.03em;margin-bottom:6px;
+  }
+  .campo-form input{
+    width:100%;padding:12px 14px;border-radius:12px;border:2.5px solid #dcd3f3;
+    font-size:12px;font-family:inherit;background:#faf8ff;color:var(--texto);
+  }
+  .campo-form input:focus{outline:none;border-color:var(--roxo);background:#fff;}
+  .campo-form input.erro{border-color:var(--erro);background:var(--erro-bg);}
+  .campo-form input.ok{border-color:var(--verde);background:var(--verde-bg);}
+  .msg-erro{font-size:12.5px;color:var(--erro);margin-top:5px;display:none;font-weight:600;}
+  .msg-erro.show{display:block;}
+  .msg-ok{font-size:12.5px;color:var(--verde);margin-top:5px;display:none;font-weight:700;}
+  .msg-ok.show{display:block;}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0;}
+  .stat{background:#fff;border:2px solid var(--borda);border-radius:14px;text-align:center;padding:14px 6px;}
+  .stat .num{font-size:16px;font-weight:800;color:var(--roxo-escuro);}
+  .stat .lbl{font-size:10.5px;color:var(--texto-suave);letter-spacing:.03em;}
+
+  .salvar{
+    width:100%;background:var(--roxo);color:#fff;border:none;border-radius:16px;
+    padding:18px;font-size:16px;font-weight:800;letter-spacing:.02em;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .salvar:hover{background:var(--roxo-escuro);}
+
+  .rodape{text-align:center;color:var(--texto-suave);font-size:12px;margin:26px 0 18px;}
+
+  .overlay{
+    display:none;position:fixed;inset:0;background:rgba(60,45,90,.55);
+    align-items:center;justify-content:center;padding:20px;z-index:50;
+  }
+  .overlay.show{display:flex;}
+  .modal{
+    background:#fff;border-radius:20px;max-width:520px;width:100%;padding:28px 26px;
+    max-height:85vh;overflow-y:auto;text-align:center;
+  }
+  .modal h2{margin-top:0;font-size:22px;color:var(--roxo-escuro);}
+  .carinha{font-size:44px;margin-bottom:4px;}
+  .nota-grande{font-size:48px;font-weight:800;margin:6px 0 2px;color:var(--roxo);}
+  .nota-legenda{color:var(--texto-suave);font-size:13px;margin-bottom:18px;}
+  .lista-check{list-style:none;padding:0;margin:0;text-align:left;}
+  .lista-check li{
+    display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #f1eaff;font-size:14px;align-items:flex-start;
+  }
+  .lista-check li:last-child{border-bottom:none;}
+  .icone{font-weight:800;font-size:16px;width:20px;flex:0 0 20px;text-align:center;}
+  .icone.ok{color:var(--verde);}
+  .icone.bad{color:var(--erro);}
+  .expl{color:var(--texto-suave);font-size:12.5px;margin-top:2px;}
+  .fechar{
+    margin-top:20px;width:100%;background:var(--roxo);color:#fff;border:none;border-radius:12px;
+    padding:13px;font-weight:800;cursor:pointer;font-size:14px;
+  }
+  .fechar:hover{background:var(--roxo-escuro);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topo">
+    <span class="badge-fase">🎒 LETRAS OU NÚMEROS?</span>
+    <h1>Cadastro no Clube do Livro</h1>
+    <p>
+     Olhe a ficha, veja a dica de cada campo e digite a informação certa no computador do Clube do Livro!
+    </p>
+  </div>
+
+  <div class="placar">
+    <div class="chip" id="chipAcertos">Acertos: 0 de 6</div>
+    <div class="chip erro" id="chipErros">Tentativas erradas: 0</div>
+  </div>
+
+  <div class="painel">
+    <div class="ficha">
+      <span class="rotulo">📇 FICHA DE INSCRIÇÃO</span>
+      <div class="sub">Clube do Livro da Escola</div>
+
+      <div class="campo">
+        <label>NOME COMPLETO <span class="tipo-tag tipo-letras"></span></label>
+        <div class="valor">Enzo Ribeiro</div>
+      </div>
+      <div class="campo">
+        <label>IDADE <span class="tipo-tag tipo-numeros"></span></label>
+        <div class="valor">9</div>
+      </div>
+      <div class="campo">
+        <label>ANIVERSÁRIO (DIA/MÊS) <span class="tipo-tag tipo-numeros"></span></label>
+        <div class="valor">22/08</div>
+      </div>
+      <div class="campo">
+        <label>CIDADE ONDE MORA <span class="tipo-tag tipo-letras"></span></label>
+        <div class="valor">São Lourenço do Oeste</div>
+      </div>
+      <div class="campo">
+        <label>LIVRO FAVORITO <span class="tipo-tag tipo-letras"></span></label>
+        <div class="valor">Diário de um banana</div>
+      </div>
+      <div class="campo">
+        <label>QUANTOS LIVROS JÁ LEU <span class="tipo-tag tipo-numeros"></span></label>
+        <div class="valor">5</div>
+      </div>
+    </div>
+
+    <div class="sistema">
+      <div class="sistema-topo">💻 Computador do Clube do Livro</div>
+      <div class="sistema-corpo">
+
+        <div class="campo-form">
+          <label>Nome completo <span class="tipo-tag tipo-letras">letras</span></label>
+          <input type="text" id="nome" placeholder="Digite o nome">
+          <div class="msg-erro" id="erro-nome">Esse campo é de letras! Não use números aqui. 🔤</div>
+          <div class="msg-ok" id="ok-nome">Certinho! 🎉</div>
+        </div>
+
+        <div class="campo-form">
+          <label>Idade <span class="tipo-tag tipo-numeros">números</span></label>
+          <input type="text" id="idade" placeholder="Digite só o número">
+          <div class="msg-erro" id="erro-idade">Esse campo é de números! Digite só os números da idade. 🔢</div>
+          <div class="msg-ok" id="ok-idade">Certinho! 🎉</div>
+        </div>
+
+        <div class="campo-form">
+          <label>Aniversário (dia/mês) <span class="tipo-tag tipo-numeros">números</span></label>
+          <input type="text" id="aniversario" placeholder="Ex: 22/08">
+          <div class="msg-erro" id="erro-aniversario">Digite assim: dia, barra, mês — só números (ex: 22/08). 🔢</div>
+          <div class="msg-ok" id="ok-aniversario">Certinho! 🎉</div>
+        </div>
+
+        <div class="campo-form">
+          <label>Cidade onde mora <span class="tipo-tag tipo-letras">letras</span></label>
+          <input type="text" id="cidade" placeholder="Digite a cidade">
+          <div class="msg-erro" id="erro-cidade">Esse campo é de letras! Escreva o nome da cidade. 🔤</div>
+          <div class="msg-ok" id="ok-cidade">Certinho! 🎉</div>
+        </div>
+
+        <div class="campo-form">
+          <label>Livro favorito <span class="tipo-tag tipo-letras">letras</span></label>
+          <input type="text" id="livro" placeholder="Digite o nome do livro">
+          <div class="msg-erro" id="erro-livro">Esse campo é de letras! Escreva o título do livro. 🔤</div>
+          <div class="msg-ok" id="ok-livro">Certinho! 🎉</div>
+        </div>
+
+        <div class="campo-form">
+          <label>Quantos livros já leu <span class="tipo-tag tipo-numeros">números</span></label>
+          <input type="text" id="qtd" placeholder="Digite só o número">
+          <div class="msg-erro" id="erro-qtd">Esse campo é de números! Digite quantos livros, só com números. 🔢</div>
+          <div class="msg-ok" id="ok-qtd">Certinho! 🎉</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num" id="statCorretos">0</div><div class="lbl">CERTOS</div></div>
+    <div class="stat"><div class="num" id="statLetras">0</div><div class="lbl">CAMPOS DE LETRAS OK</div></div>
+    <div class="stat"><div class="num" id="statNumeros">0</div><div class="lbl">CAMPOS DE NÚMEROS OK</div></div>
+    <div class="stat"><div class="num" id="statCadastrados">0/1</div><div class="lbl">FICHA ENVIADA</div></div>
+  </div>
+
+  <button class="salvar" id="btnSalvar">✅ ENVIAR FICHA</button>
+
+  <div class="rodape">
+    <strong>Disciplina de Informática — Profª Adriana Bett Terebinto</strong><br>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="carinha" id="carinha">🙂</div>
+    <h2 id="tituloResultado">Vamos ver como você foi!</h2>
+    <div class="nota-grande" id="notaFinal">0,0</div>
+    <div class="nota-legenda">Nota final (de 0 a 10)</div>
+    <ul class="lista-check" id="listaResultado"></ul>
+    <button class="fechar" id="btnFechar">Tentar de novo</button>
+  </div>
+</div>
+
+<script>
+// tipo: 'letras' -> só letras, espaços e acentos (sem números)
+// tipo: 'numeros' -> só números (e opcionalmente uma barra, no caso do aniversário)
+const campos = [
+  { id:'nome', nome:'Nome completo', tipo:'letras', valorCerto:'enzo ribeiro',
+    regex:/^[A-Za-zÀ-ÿ]+( [A-Za-zÀ-ÿ]+)*$/ },
+  { id:'idade', nome:'Idade', tipo:'numeros', valorCerto:'9',
+    regex:/^\d{1,2}$/ },
+  { id:'aniversario', nome:'Aniversário (dia/mês)', tipo:'numeros', valorCerto:'22/08',
+    regex:/^\d{1,2}\/\d{1,2}$/ },
+  { id:'cidade', nome:'Cidade onde mora', tipo:'letras', valorCerto:'pato branco',
+    regex:/^[A-Za-zÀ-ÿ]+( [A-Za-zÀ-ÿ]+)*$/ },
+  { id:'livro', nome:'Livro favorito', tipo:'letras', valorCerto:'o menino maluquinho',
+    regex:/^[A-Za-zÀ-ÿ]+( [A-Za-zÀ-ÿ]+)*$/ },
+  { id:'qtd', nome:'Quantos livros já leu', tipo:'numeros', valorCerto:'5',
+    regex:/^\d{1,3}$/ },
+];
+
+let tentativasErradas = 0;
+const errosContados = new Set();
+
+function normaliza(str){
+  return str.trim().replace(/\s+/g,' ');
+}
+
+function checaCampo(c){
+  const el = document.getElementById(c.id);
+  const errEl = document.getElementById('erro-'+c.id);
+  const okEl = document.getElementById('ok-'+c.id);
+  const val = normaliza(el.value);
+
+  if(val === ''){
+    el.classList.remove('erro','ok');
+    errEl.classList.remove('show');
+    okEl.classList.remove('show');
+    return null;
+  }
+
+  const formatoOk = c.regex.test(val);
+
+  if(!formatoOk){
+    el.classList.add('erro');
+    el.classList.remove('ok');
+    errEl.classList.add('show');
+    okEl.classList.remove('show');
+    if(!errosContados.has(c.id)){
+      errosContados.add(c.id);
+      tentativasErradas++;
+    }
+    return false;
+  } else {
+    el.classList.remove('erro');
+    el.classList.add('ok');
+    errEl.classList.remove('show');
+    okEl.classList.add('show');
+    return true;
+  }
+}
+
+function atualizaPlacar(){
+  let acertos = 0;
+  campos.forEach(c=>{
+    const val = normaliza(document.getElementById(c.id).value);
+    if(val !== '' && c.regex.test(val)) acertos++;
+  });
+  document.getElementById('chipAcertos').textContent = 'Acertos: ' + acertos + ' de ' + campos.length;
+  document.getElementById('chipErros').textContent = 'Tentativas erradas: ' + tentativasErradas;
+}
+
+campos.forEach(c=>{
+  const el = document.getElementById(c.id);
+  el.addEventListener('input', ()=>{
+    checaCampo(c);
+    atualizaPlacar();
+  });
+});
+
+document.getElementById('btnSalvar').addEventListener('click', ()=>{
+  let acertos = 0;
+  let letrasOk = 0;
+  let numerosOk = 0;
+  const itens = [];
+
+  campos.forEach(c=>{
+    const el = document.getElementById(c.id);
+    const val = normaliza(el.value);
+    const formatoOk = val !== '' && c.regex.test(val);
+    const conteudoOk = formatoOk && val.toLowerCase() === c.valorCerto.toLowerCase();
+
+    checaCampo(c);
+
+    if(conteudoOk){
+      acertos++;
+      if(c.tipo === 'letras') letrasOk++;
+      if(c.tipo === 'numeros') numerosOk++;
+      itens.push({ok:true, texto:c.nome});
+    } else if(val === ''){
+      itens.push({ok:false, texto:c.nome, expl:'Você ainda não preencheu esse campo.'});
+    } else if(!formatoOk){
+      const dica = c.tipo === 'letras'
+        ? 'Esse campo é de letras — evite números ou símbolos.'
+        : 'Esse campo é de números — digite apenas números.';
+      itens.push({ok:false, texto:c.nome, expl:dica});
+    } else {
+      itens.push({ok:false, texto:c.nome, expl:'O tipo está certo, mas confira se copiou igual à ficha.'});
+    }
+  });
+
+  atualizaPlacar();
+
+  const nota = (acertos/campos.length*10).toFixed(1).replace('.',',');
+  document.getElementById('notaFinal').textContent = nota;
+  document.getElementById('statCorretos').textContent = acertos;
+  document.getElementById('statLetras').textContent = letrasOk;
+  document.getElementById('statNumeros').textContent = numerosOk;
+  document.getElementById('statCadastrados').textContent = '1/1';
+
+  const carinha = document.getElementById('carinha');
+  const titulo = document.getElementById('tituloResultado');
+  if(acertos === campos.length){
+    carinha.textContent = '🌟';
+    titulo.textContent = 'Uau, ficha perfeita!';
+  } else if(acertos >= campos.length/2){
+    carinha.textContent = '🙂';
+    titulo.textContent = 'Muito bem! Vamos revisar juntos:';
+  } else {
+    carinha.textContent = '💪';
+    titulo.textContent = 'Quase lá! Vamos tentar de novo:';
+  }
+
+  const lista = document.getElementById('listaResultado');
+  lista.innerHTML = '';
+  itens.forEach(it=>{
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="icone ${it.ok?'ok':'bad'}">${it.ok?'✔':'✕'}</span>
+      <div><div>${it.texto}</div>${it.expl?`<div class="expl">${it.expl}</div>`:''}</div>`;
+    lista.appendChild(li);
+  });
+
+  document.getElementById('overlay').classList.add('show');
+});
+
+document.getElementById('btnFechar').addEventListener('click', ()=>{
+  document.getElementById('overlay').classList.remove('show');
+  campos.forEach(c=>{
+    const el = document.getElementById(c.id);
+    el.value = '';
+    el.classList.remove('erro','ok');
+    document.getElementById('erro-'+c.id).classList.remove('show');
+    document.getElementById('ok-'+c.id).classList.remove('show');
+  });
+  tentativasErradas = 0;
+  errosContados.clear();
+  document.getElementById('statCadastrados').textContent = '0/1';
+  atualizaPlacar();
+});
+
+atualizaPlacar();
+</script>
+</body>
+</html>
